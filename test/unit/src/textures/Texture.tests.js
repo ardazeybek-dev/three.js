@@ -37,6 +37,19 @@ export default QUnit.module( 'Textures', () => {
 
 		} );
 
+		QUnit.test( 'clone', ( assert ) => {
+
+			const object = new Texture();
+			object.needsUpdate = true;
+
+			const clone = object.clone();
+
+			assert.strictEqual( clone.source, object.source, 'The clone shares the source.' );
+			assert.ok( clone.version > 0, 'The clone is marked for update.' );
+			assert.strictEqual( object.source.version, 1, 'The version of the shared source is unchanged.' );
+
+		} );
+
 		QUnit.test( 'dispose', ( assert ) => {
 
 			assert.expect( 0 );

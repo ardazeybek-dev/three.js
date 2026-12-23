@@ -427,9 +427,17 @@ function WebGLTextures( _gl, extensions, state, properties, capabilities, utils,
 
 		if ( textureProperties.__webglInit === undefined ) return;
 
+		releaseTexture( textureProperties );
+
+		properties.remove( texture );
+
+	}
+
+	function releaseTexture( textureProperties ) {
+
 		// check if it's necessary to remove the WebGLTexture object
 
-		const source = texture.source;
+		const source = textureProperties.__source;
 		const webglTextures = _sources.get( source );
 
 		if ( webglTextures ) {
@@ -441,7 +449,7 @@ function WebGLTextures( _gl, extensions, state, properties, capabilities, utils,
 
 			if ( webglTexture.usedTimes === 0 ) {
 
-				deleteTexture( texture );
+				deleteTexture( textureProperties );
 
 			}
 
@@ -455,17 +463,13 @@ function WebGLTextures( _gl, extensions, state, properties, capabilities, utils,
 
 		}
 
-		properties.remove( texture );
-
 	}
 
-	function deleteTexture( texture ) {
+	function deleteTexture( textureProperties ) {
 
-		const textureProperties = properties.get( texture );
 		_gl.deleteTexture( textureProperties.__webglTexture );
 
-		const source = texture.source;
-		const webglTextures = _sources.get( source );
+		const webglTextures = _sources.get( textureProperties.__source );
 		delete webglTextures[ textureProperties.__cacheKey ];
 
 		info.memory.textures --;
@@ -796,9 +800,25 @@ function WebGLTextures( _gl, extensions, state, properties, capabilities, utils,
 
 		}
 
+		const source = texture.source;
+
+		// if the texture switched to a different source (e.g. via Texture.copy()), release the previous WebGLTexture object
+
+		if ( textureProperties.__source !== source ) {
+
+			if ( textureProperties.__source !== undefined ) {
+
+				releaseTexture( textureProperties );
+				textureProperties.__cacheKey = undefined;
+
+			}
+
+			textureProperties.__source = source;
+
+		}
+
 		// create TextureSource <-> WebGLTextures mapping if necessary
 
-		const source = texture.source;
 		let webglTextures = _sources.get( source );
 
 		if ( webglTextures === undefined ) {
@@ -847,7 +867,7 @@ function WebGLTextures( _gl, extensions, state, properties, capabilities, utils,
 
 				if ( webglTexture.usedTimes === 0 ) {
 
-					deleteTexture( texture );
+					deleteTexture( textureProperties );
 
 				}
 

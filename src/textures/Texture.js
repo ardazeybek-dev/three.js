@@ -548,7 +548,9 @@ class Texture extends EventDispatcher {
 
 		this.userData = JSON.parse( JSON.stringify( source.userData ) );
 
-		this.needsUpdate = true;
+		// the source is shared so its version must not change, see #36126
+
+		this.version ++;
 
 		return this;
 
